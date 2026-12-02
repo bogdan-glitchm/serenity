@@ -6,7 +6,9 @@
 
 #pragma once
 
+#include <AK/Types.h>
 #include <AK/Format.h>
+#include <AK/Platform.h>
 
 namespace Kernel {
 

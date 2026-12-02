@@ -16,6 +16,8 @@
 #include <Kernel/Locking/LockMode.h>
 #include <Kernel/Locking/SpinlockProtected.h>
 #include <Kernel/Tasks/Thread.h>
+#include <Kernel/Library/Panic.h>
+#include <Kernel/Library/BugCheck.h>
 
 namespace Kernel {
 
@@ -38,8 +40,18 @@ public:
         : m_name(name)
         , m_behavior(behavior)
     {
+        this->m_invariant_id = add_invariant([this](){
+            VERIFY (m_mode != Mutex::Mode::Exclusive || m_holder != 0);
+            VERIFY (m_mode != Mutex::Mode::Exclusive || m_shared_holders == 0);
+            VERIFY (m_mode != Mutex::Mode::Shared || m_holder == 0);
+            VERIFY (m_mode != Mutex::Mode::Shared || m_shared_holders != 0);
+            VERIFY (m_mode != Mutex::Mode::Unlocked || m_holder == 0);
+            VERIFY (m_mode != Mutex::Mode::Unlocked || m_shared_holders == 0);
+        });
     }
-    ~Mutex() = default;
+    ~Mutex() {
+        MUST(rm_invariant(this->m_invariant_id));
+    };
 
     void lock(Mode mode = Mode::Exclusive, LockLocation const& location = LockLocation::current());
     void restore_exclusive_lock(u32, LockLocation const& location = LockLocation::current());
@@ -122,6 +134,8 @@ private:
 
     // FIXME: See above.
     mutable Spinlock<LockRank::None> m_lock {};
+
+    invariant_t m_invariant_id = 0;
 
 #if LOCK_SHARED_UPGRADE_DEBUG
     HashMap<uintptr_t, u32> m_shared_holders_map;

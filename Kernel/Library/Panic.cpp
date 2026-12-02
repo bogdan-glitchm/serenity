@@ -37,4 +37,5 @@ void __panic(char const* file, unsigned int line, char const* function)
         Processor::halt();
     }
 }
+
 }

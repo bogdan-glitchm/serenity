@@ -45,6 +45,7 @@ protected:
 private:
     size_t m_imminent_waits { 1 }; // We only create this object if we're going to be waiting, so start out with 1
     bool m_was_removed { false };
+    invariant_t m_invariant_id = 0;
 };
 
 }

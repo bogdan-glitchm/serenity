@@ -10,8 +10,18 @@
 
 namespace Kernel {
 
-FutexQueue::FutexQueue() = default;
-FutexQueue::~FutexQueue() = default;
+FutexQueue::FutexQueue() {
+    m_invariant_id = add_invariant([this] {
+        if (m_was_removed) {
+            VERIFY(m_imminent_waits == 0);
+            VERIFY(is_empty_locked());
+        }
+    });
+}
+;
+FutexQueue::~FutexQueue() {
+    MUST(rm_invariant(m_invariant_id));
+};
 
 bool FutexQueue::should_add_blocker(Thread::Blocker& b, void*)
 {

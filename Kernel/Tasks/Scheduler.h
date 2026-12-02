@@ -15,6 +15,7 @@
 #include <Kernel/Locking/SpinlockProtected.h>
 #include <Kernel/Time/TimeManagement.h>
 #include <Kernel/UnixTypes.h>
+#include <Kernel/Library/BugCheck.h>
 
 namespace Kernel {
 

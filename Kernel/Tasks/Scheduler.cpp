@@ -409,6 +409,27 @@ UNMAP_AFTER_INIT void Scheduler::initialize()
     idle_thread->set_name("Idle Task #0"sv);
 
     set_idle_thread(idle_thread);
+
+    add_invariant([](){
+        VERIFY(Processor::is_initialized());
+        VERIFY(TimeManagement::is_initialized());
+        VERIFY(s_colonel_process);
+        VERIFY(g_finalizer_wait_queue != nullptr);
+    });
+    
+    add_invariant([] {
+        g_total_time_scheduled.with([](auto& time) {
+            VERIFY(time.total_kernel <= time.total);
+        });
+    });
+
+    add_invariant([] {
+        VERIFY(Processor::idle_thread() != nullptr);
+        VERIFY(Processor::idle_thread()->is_idle_thread());
+        VERIFY(
+            Processor::idle_thread()->affinity() == (1u << Processor::current_id())
+        );
+    });
 }
 
 UNMAP_AFTER_INIT void Scheduler::set_idle_thread(Thread* idle_thread)

@@ -12,6 +12,7 @@
 #include <AK/Vector.h>
 #include <AK/kmalloc.h>
 #include <Kernel/Security/AddressSanitizer.h>
+#include <Kernel/Library/BugCheck.h>
 
 namespace Kernel {
 
@@ -173,6 +174,7 @@ private:
     size_t m_allocated_chunks { 0 };
     u8* m_chunks { nullptr };
     Bitmap m_bitmap;
+    invariant_t m_invariant_id = 0;
 };
 
 }
